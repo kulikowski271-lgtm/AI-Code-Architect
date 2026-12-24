@@ -20,5 +20,17 @@ class Settings(BaseSettings):
 
     cloud_timeout: float = 120.0
 
+    architect_cascade: str = "claude-sonnet,claude-haiku,openrouter,ollama"
+    coder_cascade: str = "claude-haiku,openrouter,ollama"
+    offline_mode: bool = False
+    monthly_budget_usd: float = 3.0
+    retry_delay_seconds: float = 2.0
+    usage_db_path: str = "data/usage.db"
+
+    price_claude_sonnet_input: float = 2.0
+    price_claude_sonnet_output: float = 10.0
+    price_claude_haiku_input: float = 0.10
+    price_claude_haiku_output: float = 0.50
+
 
 settings = Settings()
