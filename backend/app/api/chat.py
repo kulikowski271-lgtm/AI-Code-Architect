@@ -9,18 +9,26 @@ from app.llm.errors import (
     ProviderUnavailable,
     RateLimited,
 )
-from app.llm.ollama_provider import OllamaProvider
+from app.llm.registry import available_providers, get_provider
 
 router = APIRouter(prefix="/api")
-provider = OllamaProvider()
 
 
 class ChatRequest(BaseModel):
     messages: list[Message]
+    provider: str = "ollama"
 
 
 @router.post("/chat", response_model=LLMResponse)
 async def chat(request: ChatRequest):
+    try:
+        provider = get_provider(request.provider)
+    except KeyError:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Nieznany dostawca. Dostepni: {', '.join(available_providers())}",
+        )
+
     try:
         return await provider.generate(request.messages)
     except ProviderUnavailable as error:
