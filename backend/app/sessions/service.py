@@ -1,6 +1,8 @@
 from datetime import datetime, timezone
 
+from app.config import settings
 from app.sessions.models import ProjectSession, SessionState
+from app.sessions.repository import SessionRepository
 from app.sessions.state_machine import validate_transition
 
 
@@ -9,19 +11,23 @@ class SessionNotFoundError(Exception):
 
 
 class SessionService:
-    def __init__(self) -> None:
-        self.sessions: dict[str, ProjectSession] = {}
+    def __init__(
+        self,
+        repository: SessionRepository | None = None,
+    ) -> None:
+        self.repository = repository or SessionRepository(
+            settings.usage_db_path
+        )
 
     def create_session(
         self,
         project_name: str = "Nowy projekt",
     ) -> ProjectSession:
         session = ProjectSession(project_name=project_name)
-        self.sessions[session.id] = session
-        return session
+        return self.repository.create(session)
 
     def get_session(self, session_id: str) -> ProjectSession:
-        session = self.sessions.get(session_id)
+        session = self.repository.get(session_id)
 
         if session is None:
             raise SessionNotFoundError(
@@ -29,6 +35,9 @@ class SessionService:
             )
 
         return session
+
+    def list_sessions(self) -> list[ProjectSession]:
+        return self.repository.list_all()
 
     def change_state(
         self,
@@ -46,5 +55,10 @@ class SessionService:
             }
         )
 
-        self.sessions[session_id] = updated_session
-        return updated_session
+        return self.repository.update(updated_session)
+
+    def delete_session(self, session_id: str) -> None:
+        if not self.repository.delete(session_id):
+            raise SessionNotFoundError(
+                f"Nie znaleziono sesji: {session_id}"
+            )
