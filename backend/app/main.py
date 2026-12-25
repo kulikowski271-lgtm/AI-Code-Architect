@@ -4,6 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api.chat import router as chat_router
 from app.api.usage import router as usage_router
 from app.config import settings
+from app.api.sessions import router as sessions_router
 
 app = FastAPI(title="AI Code Architect")
 
@@ -16,6 +17,7 @@ app.add_middleware(
 
 app.include_router(chat_router)
 app.include_router(usage_router)
+app.include_router(sessions_router)
 
 
 @app.get("/api/health")
